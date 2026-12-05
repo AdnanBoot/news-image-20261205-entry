@@ -298,14 +298,20 @@ def render(out_path: str | Path = "entry.png") -> None:
     col_gap = 16
     row_gap = 12
     panel_w = (CONTENT_WIDTH - col_gap) // 2
-    panel_h = (footer_top - grid_top - 10 - 2 * row_gap) // 3
+    total_grid_h = footer_top - grid_top - 10 - 2 * row_gap
+    # Give Row 0 (lead + crypto) extra room for 15pt body text and trim Row 2 excess whitespace.
+    row_heights = (total_grid_h // 3 + 26, total_grid_h // 3, total_grid_h - 2 * (total_grid_h // 3) - 26)
+    row_tops = (
+        grid_top,
+        grid_top + row_heights[0] + row_gap,
+        grid_top + row_heights[0] + row_heights[1] + 2 * row_gap,
+    )
 
     for idx, panel in enumerate(STORY_PANELS):
         col = idx % 2
         row = idx // 2
         px = MARGIN_X + col * (panel_w + col_gap)
-        py = grid_top + row * (panel_h + row_gap)
-        draw_story_panel(canvas, panel, px, py, panel_w, panel_h)
+        draw_story_panel(canvas, panel, px, row_tops[row], panel_w, row_heights[row])
 
     draw_footer(canvas, footer_top)
     image.save(out_path, format="PNG", optimize=True)
